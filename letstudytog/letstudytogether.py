@@ -237,8 +237,34 @@ class Programa:
 
         link_manualdocodigo = tk.Button(nova, background="#9AA9C1",text="Manual do código", command=lambda: webbrowser.open('https://www.youtube.com/watch?v=WoOVbPnpyjk&list=PLLFRf_pkM7b6Vi0ehPPovl1gQ5ubHTy5P'))
         link_manualdocodigo.place(x=0, y=140)
-       #parte do site
 
+
+
+        teste = 'ola mundo'
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
 
 
 
