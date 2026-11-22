@@ -321,14 +321,22 @@ class Cadastro_de_chamados:
         self.segunda_janela = tk.Toplevel(self.janela)
         self.segunda_janela.geometry("300x150")
         self.segunda_janela.title("Central de Consultas")
+
+        #Botões
         botao_departamento = tk.Button(self.segunda_janela, text="Consultas por Departamentos", background="#FFFFFF", foreground="#050404", width=30, command=self.pg_inicial_departamentos)
         botao_departamento.place(x=40, y=0)
 
         botao_categoria = tk.Button(self.segunda_janela, text="Consultas por Categoria", background="#FFFFFF", foreground="#050404", width=30, command=self.pg_inicial_categorias)
         botao_categoria.place(x=40, y=45)
 
+        botao_baixa_prioridade = tk.Button(self.segunda_janela, text="Consultas por Baixa Prioridade", background="#FFFFFF", foreground="#050404", width=30, command=self.pg_inicial_baixa_prioridade)
+        botao_baixa_prioridade.place(x=40, y=90)
+
+        botao_alta_prioridade = tk.Button(self.segunda_janela, text="Consultas por Alta Prioridade", background="#FFFFFF", foreground="#050404", width=30, command=self.pg_inicial_alta_prioridade)
+        botao_alta_prioridade.place(x=40, y=135)
+
         largura_janela = 300
-        altura_janela = 150
+        altura_janela = 180
         largura_tela = self.segunda_janela.winfo_screenwidth()
         altura_tela = self.segunda_janela.winfo_screenheight()
         x = (largura_tela - largura_janela) // 2
@@ -359,6 +367,26 @@ class Cadastro_de_chamados:
         botao_confirmar = tk.Button(self.janela_categorias, text="Consultar", command=self.select_categoria)
         botao_confirmar.place(x=400, y=185, anchor="center")
 
+
+    def pg_inicial_baixa_prioridade(self):
+        self.janela_bp = tk.Toplevel(self.segunda_janela)
+        self.janela_bp.title("Consulta Por Baixa Prioridade")
+        self.janela_bp.geometry("800x700")
+        label_departamento = tk.Label(self.janela_bp, text='Conferir os Chamados por baixa prioridade:')
+        label_departamento.place(x=400, y=90, anchor="center")
+        botao_confirmar = tk.Button(self.janela_bp, text="Consultar", command=self.select_baixa_prioridade)
+        botao_confirmar.place(x=400, y=130, anchor="center")
+
+    def pg_inicial_alta_prioridade(self):
+        self.janela_ap = tk.Toplevel(self.segunda_janela)
+        self.janela_ap.title("Consulta Por Baixa Prioridade")
+        self.janela_ap.geometry("800x700")
+        label_departamento = tk.Label(self.janela_ap, text='Conferir os Chamados por alta prioridade:')
+        label_departamento.place(x=400, y=90, anchor="center")
+        botao_confirmar = tk.Button(self.janela_ap, text="Consultar", command=self.select_alta_prioridade)
+        botao_confirmar.place(x=400, y=130, anchor="center")   
+
+
     def select_departamentos(self):
         conexao = sqlite3.connect("sistemasp.db")   
         cursor = conexao.cursor()
@@ -368,8 +396,6 @@ class Cadastro_de_chamados:
         FROM chamados
         where departamento = ?
         """, [self.nomedepartamento.get()])
-
-
 
         dados = cursor.fetchall()
         conexao.close()
@@ -439,6 +465,45 @@ class Cadastro_de_chamados:
             prioridade = "Alta" if dado[4] == 1 else "Baixa"
             self.tabela_resultados.insert("", tk.END, values=(dado[0], dado[1], dado[2], dado[3], prioridade, dado[5]))
             
+    def select_baixa_prioridade(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        SELECT *
+        FROM chamados
+        WHERE prioridade = ?
+        """, [0])
+
+        dados = cursor.fetchall()
+        conexao.close()
+
+        if hasattr(self, "tabela_resultados"):
+            self.tabela_resultados.destroy()
+
+        self.tabela_resultados = ttk.Treeview(self.janela_bp, columns=("ID", "Nome", "Departamento", "Categoria", "Prioridade", "Observação"), show="headings")
+
+        self.tabela_resultados.heading("ID", text="ID")
+        self.tabela_resultados.heading("Nome", text="Solicitante")
+        self.tabela_resultados.heading("Departamento", text="Departamento")
+        self.tabela_resultados.heading("Categoria", text="Categoria")
+        self.tabela_resultados.heading("Prioridade", text="Prioridade")
+        self.tabela_resultados.heading("Observação", text="Observação")
+
+        self.tabela_resultados.column("ID", width=40, anchor="center")
+        self.tabela_resultados.column("Nome", width=130)
+        self.tabela_resultados.column("Departamento", width=110)
+        self.tabela_resultados.column("Categoria", width=130)
+        self.tabela_resultados.column("Prioridade", width=90, anchor="center")
+        self.tabela_resultados.column("Observação", width=800)
+
+        self.tabela_resultados.place(x=20, y=250, width=760, height=400)
+
+        for dado in dados:
+            prioridade = "Alta" if dado[4] == 1 else "Baixa"
+            self.tabela_resultados.insert("", tk.END, values=(dado[0], dado[1], dado[2], dado[3], prioridade, dado[5]))
+
+
 
 teste = Cadastro_de_chamados()
 teste.janela.mainloop()
