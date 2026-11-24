@@ -110,7 +110,7 @@ class Cadastro_de_chamados:
         self.central_de_consultas.place(x=0, y=150)
 
         self.editar_chamado = tk.Button(self.barra_lateral, text='Editar Chamado', bg="#174B78", fg="#FFFFFF", width=20, relief="flat", bd=0, activebackground="#174B78", activeforeground="white", highlightthickness=0, font=("Arial", 9, "bold"), command=self.editar)
-        self.editar_chamado.place(x=0, y=150)
+        self.editar_chamado.place(x=0, y=195)
 
         try:
             conexao = sqlite3.connect("sistemasp.db")
@@ -585,7 +585,7 @@ class Cadastro_de_chamados:
             botao_confirmar.place(x=400, y=185, anchor="center")
 
     def novaaba_editarchamado(self):
-        if self.escolha_editar.get() == 'departamento' or 'Departamento':
+        if self.escolha_editar.get() in ('departamento', 'Departamento'):
             self.tela_editar = tk.Toplevel(self.janela)
             self.tela_editar.title("Editar Chamado")
             self.tela_editar.geometry("800x700")
@@ -593,10 +593,55 @@ class Cadastro_de_chamados:
             label_editar.place(x=400, y=90, anchor="center")
             self.novo_departamento = tk.Entry(self.tela_editar, width=40)
             self.novo_departamento.place(x=400, y=140, anchor="center")
-            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar)
+            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar_departamento)
+            botao_confirmar.place(x=400, y=185, anchor="center")
+        elif self.escolha_editar.get() in ('nome', 'Nome'):
+            self.tela_editar = tk.Toplevel(self.janela)
+            self.tela_editar.title("Editar Chamado")
+            self.tela_editar.geometry("800x700")
+            label_editar = tk.Label(self.tela_editar, text='Digite o Novo Nome:')
+            label_editar.place(x=400, y=90, anchor="center")
+            self.novo_nome = tk.Entry(self.tela_editar, width=40)
+            self.novo_nome.place(x=400, y=140, anchor="center")
+            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar_nome)
+            botao_confirmar.place(x=400, y=185, anchor="center")
+        elif self.escolha_editar.get() in ('categoria', 'Categoria'):
+            self.tela_editar = tk.Toplevel(self.janela)
+            self.tela_editar.title("Editar Chamado")
+            self.tela_editar.geometry("800x700")
+            label_editar = tk.Label(self.tela_editar, text='Digite a nova categoria:')
+            label_editar.place(x=400, y=90, anchor="center")
+            self.nova_categoria = tk.Entry(self.tela_editar, width=40)
+            self.nova_categoria.place(x=400, y=140, anchor="center")
+            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar_categoria)
+            botao_confirmar.place(x=400, y=185, anchor="center")
+        elif self.escolha_editar.get() in ('prioridade', 'Prioridade'):
+            self.tela_editar = tk.Toplevel(self.janela)
+            self.tela_editar.title("Editar Chamado")
+            self.tela_editar.geometry("800x700")
+            label_editar = tk.Label(self.tela_editar, text='Altere a Prioridade:')
+            label_editar.place(x=400, y=90, anchor="center")
+            self.nova_prioridade = tk.BooleanVar()
+            self.checkbox_editar_prioridade = tk.Checkbutton(self.tela_editar, text="Alta prioridade", variable=self.nova_prioridade)
+            self.checkbox_editar_prioridade.place(x=400, y=140, anchor="center")            
+            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar_prioridade)
             botao_confirmar.place(x=400, y=185, anchor="center")
 
-    def select_chamados_Editar(self):
+        elif self.escolha_editar.get() in ('descricao', 'Descricao'):
+            self.tela_editar = tk.Toplevel(self.janela)
+            self.tela_editar.title("Editar Chamado")
+            self.tela_editar.geometry("800x700")
+            label_editar = tk.Label(self.tela_editar, text='Digite a nova descrição:')
+            label_editar.place(x=400, y=90, anchor="center")
+            self.nova_descricao = tk.Entry(self.tela_editar, width=40)
+            self.nova_descricao.place(x=400, y=140, anchor="center")           
+            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar_descricao)
+            botao_confirmar.place(x=400, y=185, anchor="center")
+            
+
+
+
+    def select_chamados_Editar_departamento(self):
         conexao = sqlite3.connect("sistemasp.db")
         cursor = conexao.cursor()
 
@@ -605,8 +650,64 @@ class Cadastro_de_chamados:
         SET departamento = ?
         WHERE id = ?
         """, [self.novo_departamento.get(), self.editar_entrada.get()])
+        
+        conexao.commit()
+        conexao.close()
+
+
+    def select_chamados_Editar_nome(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        UPDATE chamados
+        SET nome = ?
+        WHERE id = ?
+        """, [self.novo_nome.get(), self.editar_entrada.get()])
 
         conexao.commit()
+        conexao.close()
+
+
+    def select_chamados_Editar_categoria(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        UPDATE chamados
+        SET categoria = ?
+        WHERE id = ?
+        """, [self.nova_categoria.get(), self.editar_entrada.get()])
+
+        conexao.commit()
+        conexao.close()
+
+    def select_chamados_Editar_prioridade(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        UPDATE chamados
+        SET prioridade = ?
+        WHERE id = ?
+        """, [self.nova_prioridade.get(), self.editar_entrada.get()])
+
+        conexao.commit()
+        conexao.close()
+
+    
+    def select_chamados_Editar_departamento(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        UPDATE chamados
+        SET departamento = ?
+        WHERE id = ?
+        """, [self.nova_descricao.get(), self.editar_entrada.get()])
+        
+        conexao.commit()
+        conexao.close()
         
 teste = Cadastro_de_chamados()
 teste.janela.mainloop()
