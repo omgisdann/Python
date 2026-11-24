@@ -112,6 +112,9 @@ class Cadastro_de_chamados:
         self.editar_chamado = tk.Button(self.barra_lateral, text='Editar Chamado', bg="#174B78", fg="#FFFFFF", width=20, relief="flat", bd=0, activebackground="#174B78", activeforeground="white", highlightthickness=0, font=("Arial", 9, "bold"), command=self.editar)
         self.editar_chamado.place(x=0, y=195)
 
+        self.concluir_chamado = tk.Button(self.barra_lateral, text='Concluir Chamado', bg="#174B78", fg="#FFFFFF", width=20, relief="flat", bd=0, activebackground="#174B78", activeforeground="white", highlightthickness=0, font=("Arial", 9, "bold"), command=self.concluir)
+        self.concluir_chamado.place(x=0, y=240)
+
         try:
             conexao = sqlite3.connect("sistemasp.db")
             conexao.close()
@@ -193,8 +196,6 @@ class Cadastro_de_chamados:
         conexao.close()
 
         if not dados:
-            print("Nenhum chamado encontrado!")
-
             if hasattr(self, "aviso"):
                 self.aviso.destroy()
 
@@ -627,19 +628,17 @@ class Cadastro_de_chamados:
             botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar_prioridade)
             botao_confirmar.place(x=400, y=185, anchor="center")
 
-        elif self.escolha_editar.get() in ('descricao', 'Descricao'):
+        elif self.escolha_editar.get() in ('observacao', 'Observacao'):
             self.tela_editar = tk.Toplevel(self.janela)
             self.tela_editar.title("Editar Chamado")
             self.tela_editar.geometry("800x700")
-            label_editar = tk.Label(self.tela_editar, text='Digite a nova descrição:')
+            label_editar = tk.Label(self.tela_editar, text='Digite a nova Observação:')
             label_editar.place(x=400, y=90, anchor="center")
-            self.nova_descricao = tk.Entry(self.tela_editar, width=40)
-            self.nova_descricao.place(x=400, y=140, anchor="center")           
-            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar_descricao)
+            self.nova_observação = tk.Entry(self.tela_editar, width=40)
+            self.nova_observação.place(x=400, y=140, anchor="center")           
+            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar_observacao)
             botao_confirmar.place(x=400, y=185, anchor="center")
             
-
-
 
     def select_chamados_Editar_departamento(self):
         conexao = sqlite3.connect("sistemasp.db")
@@ -696,18 +695,67 @@ class Cadastro_de_chamados:
         conexao.close()
 
     
-    def select_chamados_Editar_departamento(self):
+    def select_chamados_Editar_observacao(self):
         conexao = sqlite3.connect("sistemasp.db")
         cursor = conexao.cursor()
 
         cursor.execute("""
         UPDATE chamados
-        SET departamento = ?
+        SET descricao = ?
         WHERE id = ?
-        """, [self.nova_descricao.get(), self.editar_entrada.get()])
+        """, [self.nova_observação.get(), self.editar_entrada.get()])
         
         conexao.commit()
         conexao.close()
+
+
+    def concluir(self):
+        self.tela_concluir = tk.Toplevel(self.janela)
+        self.tela_concluir.title("Editar Chamado")
+        self.tela_concluir.geometry("800x700")
+        label_editar = tk.Label(self.tela_concluir, text='Digite o ID do Chamado a ser Concluído:')
+        label_editar.place(x=400, y=90, anchor="center")
+        self.concluir_entrada = tk.Entry(self.tela_concluir, width=40)
+        self.concluir_entrada.place(x=400, y=140, anchor="center")
+        botao_confirmar = tk.Button(self.tela_concluir, text="Consultar", command=self.concluir_opcoes)
+        botao_confirmar.place(x=400, y=185, anchor="center")
+
+    def concluir_opcoes(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        SELECT * 
+        FROM chamados
+        WHERE id = ?
+    """, [self.concluir_entrada.get()])
+
+        dados = cursor.fetchall()
+        conexao.close()
+
+        if dados == []:
+                    label_mensagem = tk.Label(self.tela_concluir, text='ID não encontrado!', fg="#FF0000")
+                    label_mensagem.place(x=400, y=230, anchor="center")
+        else:
+            conexao = sqlite3.connect("sistemasp.db")
+            cursor = conexao.cursor()
+
+            
+            cursor.execute("""
+            DELETE 
+            FROM chamados
+            WHERE id = ?
+        """, [self.concluir_entrada.get()])
+            conexao.commit()
+
+            label_mensagem = tk.Label(self.tela_concluir, text='Chamado Concluído', fg="#00FF15")
+            label_mensagem.place(x=400, y=230, anchor="center")
+
+            conexao.close()
+
+
+            #tratar a opção de proibição de abertura em tela cheia,subir o programa em exe
+
         
 teste = Cadastro_de_chamados()
 teste.janela.mainloop()
