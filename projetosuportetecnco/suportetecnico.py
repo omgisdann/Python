@@ -12,6 +12,17 @@ class Cadastro_de_chamados:
         self.janela = tk.Tk()
         self.janela.title("Help!")
         self.janela.geometry("1200x700")
+        self.janela.resizable(False, False)
+
+        largura = 1200
+        altura = 700
+
+        largura_tela = self.janela.winfo_screenwidth()
+        altura_tela = self.janela.winfo_screenheight()
+
+        pos_x = (largura_tela - largura) // 2
+        pos_y = (altura_tela - altura) // 2 - 40
+        self.janela.geometry(f"{largura}x{altura}+{pos_x}+{pos_y}")
 
         # NOVO CHAMADO
         self.frame = tk.Frame(self.janela, width=400, height=300, bg="white")
@@ -307,6 +318,7 @@ class Cadastro_de_chamados:
     def quantidade_chamados(self):
         nova = tk.Toplevel(self.janela)
         nova.geometry("300x150")
+        self.janela.resizable(False, False)
         primeiro = tk.Label(nova, text="Quantidade de chamados já registrados:")
         primeiro.place(x=0, y=0)
         segundo = tk.Label(nova, text=qt_chamados_ja_registrados, font=("Arial", 20))
@@ -324,6 +336,7 @@ class Cadastro_de_chamados:
     def central_de_consultas(self):
         self.segunda_janela = tk.Toplevel(self.janela)
         self.segunda_janela.geometry("300x150")
+        self.janela.resizable(False, False)
         self.segunda_janela.title("Central de Consultas")
 
         #Botões
@@ -352,6 +365,7 @@ class Cadastro_de_chamados:
         self.janela_departamento = tk.Toplevel(self.segunda_janela)
         self.janela_departamento.title("Consulta Por Departamento")
         self.janela_departamento.geometry("800x700")
+        self.janela.resizable(False, False)
         label_departamento = tk.Label(self.janela_departamento, text='Digite o Nome do Departamento desejado:')
         label_departamento.place(x=400, y=90, anchor="center")
         self.nomedepartamento = tk.Entry(self.janela_departamento, width=40)
@@ -364,6 +378,7 @@ class Cadastro_de_chamados:
         self.janela_categorias = tk.Toplevel(self.segunda_janela)
         self.janela_categorias.title("Consulta Por Categorias")
         self.janela_categorias.geometry("800x700")
+        self.janela.resizable(False, False)
         label_categoria = tk.Label(self.janela_categorias, text='Digite o Nome da Categoria desejada:')
         label_categoria.place(x=400, y=90, anchor="center")
         self.nomedacategoria = tk.Entry(self.janela_categorias, width=40)
@@ -376,6 +391,7 @@ class Cadastro_de_chamados:
         self.janela_bp = tk.Toplevel(self.segunda_janela)
         self.janela_bp.title("Consulta Por Baixa Prioridade")
         self.janela_bp.geometry("800x700")
+        self.janela.resizable(False, False)
         label_departamento = tk.Label(self.janela_bp, text='Conferir os Chamados por baixa prioridade:')
         label_departamento.place(x=400, y=90, anchor="center")
         botao_confirmar = tk.Button(self.janela_bp, text="Consultar", command=self.select_baixa_prioridade)
@@ -385,6 +401,7 @@ class Cadastro_de_chamados:
         self.janela_ap = tk.Toplevel(self.segunda_janela)
         self.janela_ap.title("Consulta Por Baixa Prioridade")
         self.janela_ap.geometry("800x700")
+        self.janela.resizable(False, False)
         label_departamento = tk.Label(self.janela_ap, text='Conferir os Chamados por alta prioridade:')
         label_departamento.place(x=400, y=90, anchor="center")
         botao_confirmar = tk.Button(self.janela_ap, text="Consultar", command=self.select_alta_prioridade)
@@ -550,6 +567,7 @@ class Cadastro_de_chamados:
         self.tela_editar = tk.Toplevel(self.janela)
         self.tela_editar.title("Editar Chamado")
         self.tela_editar.geometry("800x700")
+        self.janela.resizable(False, False)
         label_editar = tk.Label(self.tela_editar, text='Digite o ID do Chamado a ser Editado:')
         label_editar.place(x=400, y=90, anchor="center")
         self.editar_entrada = tk.Entry(self.tela_editar, width=40)
@@ -578,6 +596,7 @@ class Cadastro_de_chamados:
             self.tela_editar = tk.Toplevel(self.janela)
             self.tela_editar.title("Editar Chamado")
             self.tela_editar.geometry("800x700")
+            self.janela.resizable(False, False)
             label_editar = tk.Label(self.tela_editar, text='O que será editado do chamado?:')
             label_editar.place(x=400, y=90, anchor="center")
             self.escolha_editar = tk.Entry(self.tela_editar, width=40)
@@ -590,6 +609,7 @@ class Cadastro_de_chamados:
             self.tela_editar = tk.Toplevel(self.janela)
             self.tela_editar.title("Editar Chamado")
             self.tela_editar.geometry("800x700")
+            self.janela.resizable(False, False)
             label_editar = tk.Label(self.tela_editar, text='Digite o Novo Departamento:')
             label_editar.place(x=400, y=90, anchor="center")
             self.novo_departamento = tk.Entry(self.tela_editar, width=40)
@@ -600,6 +620,7 @@ class Cadastro_de_chamados:
             self.tela_editar = tk.Toplevel(self.janela)
             self.tela_editar.title("Editar Chamado")
             self.tela_editar.geometry("800x700")
+            self.janela.resizable(False, False)
             label_editar = tk.Label(self.tela_editar, text='Digite o Novo Nome:')
             label_editar.place(x=400, y=90, anchor="center")
             self.novo_nome = tk.Entry(self.tela_editar, width=40)
@@ -610,6 +631,7 @@ class Cadastro_de_chamados:
             self.tela_editar = tk.Toplevel(self.janela)
             self.tela_editar.title("Editar Chamado")
             self.tela_editar.geometry("800x700")
+            self.janela.resizable(False, False)
             label_editar = tk.Label(self.tela_editar, text='Digite a nova categoria:')
             label_editar.place(x=400, y=90, anchor="center")
             self.nova_categoria = tk.Entry(self.tela_editar, width=40)
@@ -620,6 +642,7 @@ class Cadastro_de_chamados:
             self.tela_editar = tk.Toplevel(self.janela)
             self.tela_editar.title("Editar Chamado")
             self.tela_editar.geometry("800x700")
+            self.janela.resizable(False, False)
             label_editar = tk.Label(self.tela_editar, text='Altere a Prioridade:')
             label_editar.place(x=400, y=90, anchor="center")
             self.nova_prioridade = tk.BooleanVar()
@@ -632,6 +655,7 @@ class Cadastro_de_chamados:
             self.tela_editar = tk.Toplevel(self.janela)
             self.tela_editar.title("Editar Chamado")
             self.tela_editar.geometry("800x700")
+            self.janela.resizable(False, False)
             label_editar = tk.Label(self.tela_editar, text='Digite a nova Observação:')
             label_editar.place(x=400, y=90, anchor="center")
             self.nova_observação = tk.Entry(self.tela_editar, width=40)
@@ -713,6 +737,7 @@ class Cadastro_de_chamados:
         self.tela_concluir = tk.Toplevel(self.janela)
         self.tela_concluir.title("Editar Chamado")
         self.tela_concluir.geometry("800x700")
+        self.janela.resizable(False, False)
         label_editar = tk.Label(self.tela_concluir, text='Digite o ID do Chamado a ser Concluído:')
         label_editar.place(x=400, y=90, anchor="center")
         self.concluir_entrada = tk.Entry(self.tela_concluir, width=40)
@@ -754,7 +779,7 @@ class Cadastro_de_chamados:
             conexao.close()
 
 
-            #tratar a opção de proibição de abertura em tela cheia,subir o programa em exe
+            #tratar a opção de proibição de abertura em tela cheia das microjanelas,subir o programa em exe
 
         
 teste = Cadastro_de_chamados()
