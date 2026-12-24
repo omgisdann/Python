@@ -26,7 +26,6 @@ class Usuario:
         conexao.close()
 
     
-
     @property
     def nome(self):
         return self._nome
@@ -46,47 +45,49 @@ class Usuario:
 
 class Movimentacoes:
     #Guarda as movimentações (Seja ela uma receita ou despesa)
-    pergunta_inicial = input ("Você deseja cadastrar uma receita ou uma despesa? ").lower()
-    if pergunta_inicial == 'receita':
-        receita = int(input("Informe uma receita "))
-        fonte =   input("Origem da receita: ")
-        conexao = sqlite3.connect("sistema_de_controle.db")
-        cursor = conexao.cursor()
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS tipo (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                receita INT,
-                fonte TEXT,
-                tipo TEXT,
-                despesa INT
-            )
-            """)
-        cursor.execute("""
-            INSERT INTO tipo (receita, fonte, tipo, despesa)
-            VALUES(?,?,?,?)
-        """, (receita, fonte, "Receita", 0))
-        conexao.commit()
-        conexao.close()
-    else:
-        despesa = int(input("Informe uma despesa "))
-        fonte =   input("Origem da despesa: ")
-        conexao = sqlite3.connect("sistema_de_controle.db")
-        cursor = conexao.cursor()
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS tipo (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                receita INT,
-                fonte TEXT,
-                tipo TEXT,
-                despesa INT
-            )
-            """)
-        cursor.execute("""
-            INSERT INTO tipo (receita, fonte, tipo, despesa)
-            VALUES(?,?,?,?)
-        """, (0, fonte, "Despesa", despesa))
-        conexao.commit()
-        conexao.close()
+    def __init__(self, tipo_movimentacao):
+        tipo_movimentacao = tipo_movimentacao.lower()
+        self.pergunta_inicial = tipo_movimentacao
+        if self.pergunta_inicial == 'receita':
+            receita = int(input("Informe uma receita "))
+            fonte =   input("Origem da receita: ")
+            conexao = sqlite3.connect("sistema_de_controle.db")
+            cursor = conexao.cursor()
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS tipo (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    receita INT,
+                    fonte TEXT,
+                    tipo TEXT,
+                    despesa INT
+                )
+                """)
+            cursor.execute("""
+                INSERT INTO tipo (receita, fonte, tipo, despesa)
+                VALUES(?,?,?,?)
+            """, (receita, fonte, "Receita", 0))
+            conexao.commit()
+            conexao.close()
+        else:
+            despesa = int(input("Informe uma despesa "))
+            fonte =   input("Origem da despesa: ")
+            conexao = sqlite3.connect("sistema_de_controle.db")
+            cursor = conexao.cursor()
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS tipo (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    receita INT,
+                    fonte TEXT,
+                    tipo TEXT,
+                    despesa INT
+                )
+                """)
+            cursor.execute("""
+                INSERT INTO tipo (receita, fonte, tipo, despesa)
+                VALUES(?,?,?,?)
+            """, (0, fonte, "Despesa", despesa))
+            conexao.commit()
+            conexao.close()
 
 
 class Exclusao:
@@ -95,14 +96,9 @@ class Exclusao:
         conexao = sqlite3.connect("sistema_de_controle.db")
         cursor = conexao.cursor()
         cursor.execute("""
-        DELETE *
+        DELETE
         FROM tipo
         WHERE id = ?
         """, [self.id_movimentacao])
-        cursor.execute("""
-        SELECT *
-        FROM tipo
-        """)
-        dados = cursor.fetchall()
-        print(dados)
         conexao.commit()
+
