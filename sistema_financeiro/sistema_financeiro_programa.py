@@ -65,11 +65,8 @@ class Movimentacoes:
             INSERT INTO tipo (receita, fonte, tipo, despesa)
             VALUES(?,?,?,?)
         """, (receita, fonte, "Receita", 0))
-        cursor.execute("""
-        SELECT *
-        FROM tipo""")
-        dados = cursor.fetchall()
-        print(dados)
+        conexao.commit()
+        conexao.close()
     else:
         despesa = int(input("Informe uma despesa "))
         fonte =   input("Origem da despesa: ")
@@ -88,9 +85,24 @@ class Movimentacoes:
             INSERT INTO tipo (receita, fonte, tipo, despesa)
             VALUES(?,?,?,?)
         """, (0, fonte, "Despesa", despesa))
+        conexao.commit()
+        conexao.close()
 
+
+class Exclusao:
+    def __init__(self, id_movimentacao):
+        self.id_movimentacao = id_movimentacao
+        conexao = sqlite3.connect("sistema_de_controle.db")
+        cursor = conexao.cursor()
+        cursor.execute("""
+        DELETE *
+        FROM tipo
+        WHERE id = ?
+        """, [self.id_movimentacao])
         cursor.execute("""
         SELECT *
-        FROM tipo """)
+        FROM tipo
+        """)
         dados = cursor.fetchall()
         print(dados)
+        conexao.commit()

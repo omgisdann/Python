@@ -1,3 +1,2 @@
 from sistema_financeiro_programa import *
-
-Teste = Movimentacoes()
+Teste_Exclusao = Exclusao(1)
