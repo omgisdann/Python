@@ -5,11 +5,24 @@ from tkinter import messagebox
 import sqlite3
 import datetime
 
+
+qt_chamados_ja_registrados = 0 
 class Cadastro_de_chamados:
     def __init__(self):
         self.janela = tk.Tk()
         self.janela.title("Help!")
         self.janela.geometry("1200x700")
+        self.janela.resizable(False, False)
+
+        largura = 1200
+        altura = 700
+
+        largura_tela = self.janela.winfo_screenwidth()
+        altura_tela = self.janela.winfo_screenheight()
+
+        pos_x = (largura_tela - largura) // 2
+        pos_y = (altura_tela - altura) // 2 - 40
+        self.janela.geometry(f"{largura}x{altura}+{pos_x}+{pos_y}")
 
         # NOVO CHAMADO
         self.frame = tk.Frame(self.janela, width=400, height=300, bg="white")
@@ -98,6 +111,20 @@ class Cadastro_de_chamados:
         self.botao_novo_chamado = tk.Button(self.barra_lateral, text='Criar Chamado', bg="#174B78", fg="#FFFFFF", width=20, relief="flat", bd=0, activebackground="#174B78", activeforeground="white", highlightthickness=0, font=("Arial", 9, "bold"), command=self.acessar_novo_chamado)
         self.botao_novo_chamado.place(x=0, y=15)
 
+        self.botao_pesquisar_chamada = tk.Button(self.barra_lateral, text='Pesquisar Chamado', bg="#174B78", fg="#FFFFFF", width=20, relief="flat", bd=0, activebackground="#174B78", activeforeground="white", highlightthickness=0, font=("Arial", 9, "bold"), command=self.procurar_chamado)
+        self.botao_pesquisar_chamada.place(x=0, y=60)
+
+        self.botao_chamadosregistrados = tk.Button(self.barra_lateral, text='Quantidade de chamados', bg="#174B78", fg="#FFFFFF", width=20, relief="flat", bd=0, activebackground="#174B78", activeforeground="white", highlightthickness=0, font=("Arial", 9, "bold"), command=self.quantidade_chamados)
+        self.botao_chamadosregistrados.place(x=3, y=105)
+
+        self.central_de_consultas = tk.Button(self.barra_lateral, text='Central de Consultas', bg="#174B78", fg="#FFFFFF", width=20, relief="flat", bd=0, activebackground="#174B78", activeforeground="white", highlightthickness=0, font=("Arial", 9, "bold"), command=self.central_de_consultas)
+        self.central_de_consultas.place(x=0, y=150)
+
+        self.editar_chamado = tk.Button(self.barra_lateral, text='Editar Chamado', bg="#174B78", fg="#FFFFFF", width=20, relief="flat", bd=0, activebackground="#174B78", activeforeground="white", highlightthickness=0, font=("Arial", 9, "bold"), command=self.editar)
+        self.editar_chamado.place(x=0, y=195)
+
+        self.concluir_chamado = tk.Button(self.barra_lateral, text='Concluir Chamado', bg="#174B78", fg="#FFFFFF", width=20, relief="flat", bd=0, activebackground="#174B78", activeforeground="white", highlightthickness=0, font=("Arial", 9, "bold"), command=self.concluir)
+        self.concluir_chamado.place(x=0, y=240)
 
         try:
             conexao = sqlite3.connect("sistemasp.db")
@@ -143,6 +170,8 @@ class Cadastro_de_chamados:
             INSERT INTO chamados(nome, departamento, categoria, prioridade, descricao)
             VALUES(?,?,?,?,?)
         """, (nome, departamento, categoria, prioridade, descricao))
+        global qt_chamados_ja_registrados
+        qt_chamados_ja_registrados +=1
 
         conexao.commit()
         messagebox.showinfo("Conclusão", "Chamado Cadastrado com Sucesso!")
@@ -178,8 +207,6 @@ class Cadastro_de_chamados:
         conexao.close()
 
         if not dados:
-            print("Nenhum chamado encontrado!")
-
             if hasattr(self, "aviso"):
                 self.aviso.destroy()
 
@@ -282,5 +309,478 @@ class Cadastro_de_chamados:
         self.frame.lift()
         self.entrada_nome.focus_set()
 
+
+    def procurar_chamado(self):
+        self.frame.lift()
+        self.entrada_id_chamado.focus_set()
+
+
+    def quantidade_chamados(self):
+        nova = tk.Toplevel(self.janela)
+        nova.geometry("300x150")
+        self.janela.resizable(False, False)
+        primeiro = tk.Label(nova, text="Quantidade de chamados já registrados:")
+        primeiro.place(x=0, y=0)
+        segundo = tk.Label(nova, text=qt_chamados_ja_registrados, font=("Arial", 20))
+        segundo.place(x=140, y=50)
+
+        largura_janela = 300
+        altura_janela = 150
+        largura_tela = nova.winfo_screenwidth()
+        altura_tela = nova.winfo_screenheight()
+        x = (largura_tela - largura_janela) // 2
+        y = (altura_tela - altura_janela) // 2
+        nova.geometry(f"{largura_janela}x{altura_janela}+{x}+{y}")
+
+
+    def central_de_consultas(self):
+        self.segunda_janela = tk.Toplevel(self.janela)
+        self.segunda_janela.geometry("300x150")
+        self.janela.resizable(False, False)
+        self.segunda_janela.title("Central de Consultas")
+
+        #Botões
+        botao_departamento = tk.Button(self.segunda_janela, text="Consultas por Departamentos", background="#FFFFFF", foreground="#050404", width=30, command=self.pg_inicial_departamentos)
+        botao_departamento.place(x=40, y=0)
+
+        botao_categoria = tk.Button(self.segunda_janela, text="Consultas por Categoria", background="#FFFFFF", foreground="#050404", width=30, command=self.pg_inicial_categorias)
+        botao_categoria.place(x=40, y=45)
+
+        botao_baixa_prioridade = tk.Button(self.segunda_janela, text="Consultas por Baixa Prioridade", background="#FFFFFF", foreground="#050404", width=30, command=self.pg_inicial_baixa_prioridade)
+        botao_baixa_prioridade.place(x=40, y=90)
+
+        botao_alta_prioridade = tk.Button(self.segunda_janela, text="Consultas por Alta Prioridade", background="#FFFFFF", foreground="#050404", width=30, command=self.pg_inicial_alta_prioridade)
+        botao_alta_prioridade.place(x=40, y=135)
+
+        largura_janela = 300
+        altura_janela = 180
+        largura_tela = self.segunda_janela.winfo_screenwidth()
+        altura_tela = self.segunda_janela.winfo_screenheight()
+        x = (largura_tela - largura_janela) // 2
+        y = (altura_tela - altura_janela) // 2
+        self.segunda_janela.geometry(f"{largura_janela}x{altura_janela}+{x}+{y}")
+
+
+    def pg_inicial_departamentos(self):
+        self.janela_departamento = tk.Toplevel(self.segunda_janela)
+        self.janela_departamento.title("Consulta Por Departamento")
+        self.janela_departamento.geometry("800x700")
+        self.janela.resizable(False, False)
+        label_departamento = tk.Label(self.janela_departamento, text='Digite o Nome do Departamento desejado:')
+        label_departamento.place(x=400, y=90, anchor="center")
+        self.nomedepartamento = tk.Entry(self.janela_departamento, width=40)
+        self.nomedepartamento.place(x=400, y=140, anchor="center")
+        botao_confirmar = tk.Button(self.janela_departamento, text="Consultar", command=self.select_departamentos)
+        botao_confirmar.place(x=400, y=185, anchor="center")
+
+
+    def pg_inicial_categorias(self):
+        self.janela_categorias = tk.Toplevel(self.segunda_janela)
+        self.janela_categorias.title("Consulta Por Categorias")
+        self.janela_categorias.geometry("800x700")
+        self.janela.resizable(False, False)
+        label_categoria = tk.Label(self.janela_categorias, text='Digite o Nome da Categoria desejada:')
+        label_categoria.place(x=400, y=90, anchor="center")
+        self.nomedacategoria = tk.Entry(self.janela_categorias, width=40)
+        self.nomedacategoria.place(x=400, y=140, anchor="center")
+        botao_confirmar = tk.Button(self.janela_categorias, text="Consultar", command=self.select_categoria)
+        botao_confirmar.place(x=400, y=185, anchor="center")
+
+
+    def pg_inicial_baixa_prioridade(self):
+        self.janela_bp = tk.Toplevel(self.segunda_janela)
+        self.janela_bp.title("Consulta Por Baixa Prioridade")
+        self.janela_bp.geometry("800x700")
+        self.janela.resizable(False, False)
+        label_departamento = tk.Label(self.janela_bp, text='Conferir os Chamados por baixa prioridade:')
+        label_departamento.place(x=400, y=90, anchor="center")
+        botao_confirmar = tk.Button(self.janela_bp, text="Consultar", command=self.select_baixa_prioridade)
+        botao_confirmar.place(x=400, y=130, anchor="center")
+
+    def pg_inicial_alta_prioridade(self):
+        self.janela_ap = tk.Toplevel(self.segunda_janela)
+        self.janela_ap.title("Consulta Por Baixa Prioridade")
+        self.janela_ap.geometry("800x700")
+        self.janela.resizable(False, False)
+        label_departamento = tk.Label(self.janela_ap, text='Conferir os Chamados por alta prioridade:')
+        label_departamento.place(x=400, y=90, anchor="center")
+        botao_confirmar = tk.Button(self.janela_ap, text="Consultar", command=self.select_alta_prioridade)
+        botao_confirmar.place(x=400, y=130, anchor="center")   
+
+
+    def select_departamentos(self):
+        conexao = sqlite3.connect("sistemasp.db")   
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        SELECT *
+        FROM chamados
+        where departamento = ?
+        """, [self.nomedepartamento.get()])
+
+        dados = cursor.fetchall()
+        conexao.close()
+
+        if hasattr(self, "tabela_resultados"):
+            self.tabela_resultados.destroy()
+
+        self.tabela_resultados = ttk.Treeview(self.janela_departamento, columns=("ID", "Nome", "Departamento", "Categoria", "Prioridade", "Observação"), show="headings")
+
+        self.tabela_resultados.heading("ID", text="ID")
+        self.tabela_resultados.heading("Nome", text="Solicitante")
+        self.tabela_resultados.heading("Departamento", text="Departamento")
+        self.tabela_resultados.heading("Categoria", text="Categoria")
+        self.tabela_resultados.heading("Prioridade", text="Prioridade")
+        self.tabela_resultados.heading("Observação", text="Observação")
+
+        self.tabela_resultados.column("ID", width=40, anchor="center")
+        self.tabela_resultados.column("Nome", width=130)
+        self.tabela_resultados.column("Departamento", width=110)
+        self.tabela_resultados.column("Categoria", width=130)
+        self.tabela_resultados.column("Prioridade", width=90, anchor="center")
+        self.tabela_resultados.column("Observação", width=800)
+
+        self.tabela_resultados.place(x=20, y=250, width=760, height=400)
+
+        for dado in dados:
+            prioridade = "Alta" if dado[4] == 1 else "Baixa"
+            self.tabela_resultados.insert("", tk.END, values=(dado[0], dado[1], dado[2], dado[3], prioridade, dado[5]))
+            
+    def select_categoria(self):
+        conexao = sqlite3.connect("sistemasp.db")   
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        SELECT *
+        FROM chamados
+        where categoria = ?
+        """, [self.nomedacategoria.get()])
+
+
+
+        dados = cursor.fetchall()
+        conexao.close()
+
+        if hasattr(self, "tabela_resultados"):
+            self.tabela_resultados.destroy()
+
+        self.tabela_resultados = ttk.Treeview(self.janela_categorias, columns=("ID", "Nome", "Departamento", "Categoria", "Prioridade", "Observação"), show="headings")
+
+        self.tabela_resultados.heading("ID", text="ID")
+        self.tabela_resultados.heading("Nome", text="Solicitante")
+        self.tabela_resultados.heading("Departamento", text="Departamento")
+        self.tabela_resultados.heading("Categoria", text="Categoria")
+        self.tabela_resultados.heading("Prioridade", text="Prioridade")
+        self.tabela_resultados.heading("Observação", text="Observação")
+
+        self.tabela_resultados.column("ID", width=40, anchor="center")
+        self.tabela_resultados.column("Nome", width=130)
+        self.tabela_resultados.column("Departamento", width=110)
+        self.tabela_resultados.column("Categoria", width=130)
+        self.tabela_resultados.column("Prioridade", width=90, anchor="center")
+        self.tabela_resultados.column("Observação", width=800)
+
+        self.tabela_resultados.place(x=20, y=250, width=760, height=400)
+
+        for dado in dados:
+            prioridade = "Alta" if dado[4] == 1 else "Baixa"
+            self.tabela_resultados.insert("", tk.END, values=(dado[0], dado[1], dado[2], dado[3], prioridade, dado[5]))
+            
+    def select_baixa_prioridade(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        SELECT *
+        FROM chamados
+        WHERE prioridade = ?
+        """, [0])
+
+        dados = cursor.fetchall()
+        conexao.close()
+
+        if hasattr(self, "tabela_resultados"):
+            self.tabela_resultados.destroy()
+
+        self.tabela_resultados = ttk.Treeview(self.janela_bp, columns=("ID", "Nome", "Departamento", "Categoria", "Prioridade", "Observação"), show="headings")
+
+        self.tabela_resultados.heading("ID", text="ID")
+        self.tabela_resultados.heading("Nome", text="Solicitante")
+        self.tabela_resultados.heading("Departamento", text="Departamento")
+        self.tabela_resultados.heading("Categoria", text="Categoria")
+        self.tabela_resultados.heading("Prioridade", text="Prioridade")
+        self.tabela_resultados.heading("Observação", text="Observação")
+
+        self.tabela_resultados.column("ID", width=40, anchor="center")
+        self.tabela_resultados.column("Nome", width=130)
+        self.tabela_resultados.column("Departamento", width=110)
+        self.tabela_resultados.column("Categoria", width=130)
+        self.tabela_resultados.column("Prioridade", width=90, anchor="center")
+        self.tabela_resultados.column("Observação", width=800)
+
+        self.tabela_resultados.place(x=20, y=250, width=760, height=400)
+
+        for dado in dados:
+            prioridade = "Alta" if dado[4] == 1 else "Baixa"
+            self.tabela_resultados.insert("", tk.END, values=(dado[0], dado[1], dado[2], dado[3], prioridade, dado[5]))
+
+
+    def select_alta_prioridade(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        SELECT *
+        FROM chamados
+        WHERE prioridade = ?
+        """, [1])
+
+        dados = cursor.fetchall()
+        conexao.close()
+
+        if hasattr(self, "tabela_resultados"):
+            self.tabela_resultados.destroy()
+
+        self.tabela_resultados = ttk.Treeview(self.janela_ap, columns=("ID", "Nome", "Departamento", "Categoria", "Prioridade", "Observação"), show="headings")
+
+        self.tabela_resultados.heading("ID", text="ID")
+        self.tabela_resultados.heading("Nome", text="Solicitante")
+        self.tabela_resultados.heading("Departamento", text="Departamento")
+        self.tabela_resultados.heading("Categoria", text="Categoria")
+        self.tabela_resultados.heading("Prioridade", text="Prioridade")
+        self.tabela_resultados.heading("Observação", text="Observação")
+
+        self.tabela_resultados.column("ID", width=40, anchor="center")
+        self.tabela_resultados.column("Nome", width=130)
+        self.tabela_resultados.column("Departamento", width=110)
+        self.tabela_resultados.column("Categoria", width=130)
+        self.tabela_resultados.column("Prioridade", width=90, anchor="center")
+        self.tabela_resultados.column("Observação", width=800)
+
+        self.tabela_resultados.place(x=20, y=250, width=760, height=400)
+
+        for dado in dados:
+            prioridade = "Alta" if dado[4] == 1 else "Baixa"
+            self.tabela_resultados.insert("", tk.END, values=(dado[0], dado[1], dado[2], dado[3], prioridade, dado[5]))
+
+    def editar(self):
+        self.tela_editar = tk.Toplevel(self.janela)
+        self.tela_editar.title("Editar Chamado")
+        self.tela_editar.geometry("800x700")
+        self.janela.resizable(False, False)
+        label_editar = tk.Label(self.tela_editar, text='Digite o ID do Chamado a ser Editado:')
+        label_editar.place(x=400, y=90, anchor="center")
+        self.editar_entrada = tk.Entry(self.tela_editar, width=40)
+        self.editar_entrada.place(x=400, y=140, anchor="center")
+        botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.editar_select_update)
+        botao_confirmar.place(x=400, y=185, anchor="center")
+
+
+    def editar_select_update(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        SELECT * 
+        FROM chamados
+        WHERE id = ?
+    """, [self.editar_entrada.get()])
+
+        dados = cursor.fetchall()
+        conexao.close()
+
+        if dados == []:
+                    label_mensagem = tk.Label(self.tela_editar, text='ID não encontrado!', fg="#FF0000")
+                    label_mensagem.place(x=400, y=230, anchor="center")
+        else:
+            self.tela_editar = tk.Toplevel(self.janela)
+            self.tela_editar.title("Editar Chamado")
+            self.tela_editar.geometry("800x700")
+            self.janela.resizable(False, False)
+            label_editar = tk.Label(self.tela_editar, text='O que será editado do chamado?:')
+            label_editar.place(x=400, y=90, anchor="center")
+            self.escolha_editar = tk.Entry(self.tela_editar, width=40)
+            self.escolha_editar.place(x=400, y=140, anchor="center")
+            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.novaaba_editarchamado)
+            botao_confirmar.place(x=400, y=185, anchor="center")
+
+    def novaaba_editarchamado(self):
+        if self.escolha_editar.get() in ('departamento', 'Departamento'):
+            self.tela_editar = tk.Toplevel(self.janela)
+            self.tela_editar.title("Editar Chamado")
+            self.tela_editar.geometry("800x700")
+            self.janela.resizable(False, False)
+            label_editar = tk.Label(self.tela_editar, text='Digite o Novo Departamento:')
+            label_editar.place(x=400, y=90, anchor="center")
+            self.novo_departamento = tk.Entry(self.tela_editar, width=40)
+            self.novo_departamento.place(x=400, y=140, anchor="center")
+            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar_departamento)
+            botao_confirmar.place(x=400, y=185, anchor="center")
+        elif self.escolha_editar.get() in ('nome', 'Nome'):
+            self.tela_editar = tk.Toplevel(self.janela)
+            self.tela_editar.title("Editar Chamado")
+            self.tela_editar.geometry("800x700")
+            self.janela.resizable(False, False)
+            label_editar = tk.Label(self.tela_editar, text='Digite o Novo Nome:')
+            label_editar.place(x=400, y=90, anchor="center")
+            self.novo_nome = tk.Entry(self.tela_editar, width=40)
+            self.novo_nome.place(x=400, y=140, anchor="center")
+            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar_nome)
+            botao_confirmar.place(x=400, y=185, anchor="center")
+        elif self.escolha_editar.get() in ('categoria', 'Categoria'):
+            self.tela_editar = tk.Toplevel(self.janela)
+            self.tela_editar.title("Editar Chamado")
+            self.tela_editar.geometry("800x700")
+            self.janela.resizable(False, False)
+            label_editar = tk.Label(self.tela_editar, text='Digite a nova categoria:')
+            label_editar.place(x=400, y=90, anchor="center")
+            self.nova_categoria = tk.Entry(self.tela_editar, width=40)
+            self.nova_categoria.place(x=400, y=140, anchor="center")
+            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar_categoria)
+            botao_confirmar.place(x=400, y=185, anchor="center")
+        elif self.escolha_editar.get() in ('prioridade', 'Prioridade'):
+            self.tela_editar = tk.Toplevel(self.janela)
+            self.tela_editar.title("Editar Chamado")
+            self.tela_editar.geometry("800x700")
+            self.janela.resizable(False, False)
+            label_editar = tk.Label(self.tela_editar, text='Altere a Prioridade:')
+            label_editar.place(x=400, y=90, anchor="center")
+            self.nova_prioridade = tk.BooleanVar()
+            self.checkbox_editar_prioridade = tk.Checkbutton(self.tela_editar, text="Alta prioridade", variable=self.nova_prioridade)
+            self.checkbox_editar_prioridade.place(x=400, y=140, anchor="center")            
+            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar_prioridade)
+            botao_confirmar.place(x=400, y=185, anchor="center")
+
+        elif self.escolha_editar.get() in ('observacao', 'Observacao'):
+            self.tela_editar = tk.Toplevel(self.janela)
+            self.tela_editar.title("Editar Chamado")
+            self.tela_editar.geometry("800x700")
+            self.janela.resizable(False, False)
+            label_editar = tk.Label(self.tela_editar, text='Digite a nova Observação:')
+            label_editar.place(x=400, y=90, anchor="center")
+            self.nova_observação = tk.Entry(self.tela_editar, width=40)
+            self.nova_observação.place(x=400, y=140, anchor="center")           
+            botao_confirmar = tk.Button(self.tela_editar, text="Consultar", command=self.select_chamados_Editar_observacao)
+            botao_confirmar.place(x=400, y=185, anchor="center")
+            
+
+    def select_chamados_Editar_departamento(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        UPDATE chamados
+        SET departamento = ?
+        WHERE id = ?
+        """, [self.novo_departamento.get(), self.editar_entrada.get()])
+        
+        conexao.commit()
+        conexao.close()
+
+
+    def select_chamados_Editar_nome(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        UPDATE chamados
+        SET nome = ?
+        WHERE id = ?
+        """, [self.novo_nome.get(), self.editar_entrada.get()])
+
+        conexao.commit()
+        conexao.close()
+
+
+    def select_chamados_Editar_categoria(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        UPDATE chamados
+        SET categoria = ?
+        WHERE id = ?
+        """, [self.nova_categoria.get(), self.editar_entrada.get()])
+
+        conexao.commit()
+        conexao.close()
+
+    def select_chamados_Editar_prioridade(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        UPDATE chamados
+        SET prioridade = ?
+        WHERE id = ?
+        """, [self.nova_prioridade.get(), self.editar_entrada.get()])
+
+        conexao.commit()
+        conexao.close()
+
+    
+    def select_chamados_Editar_observacao(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        UPDATE chamados
+        SET descricao = ?
+        WHERE id = ?
+        """, [self.nova_observação.get(), self.editar_entrada.get()])
+        
+        conexao.commit()
+        conexao.close()
+
+
+    def concluir(self):
+        self.tela_concluir = tk.Toplevel(self.janela)
+        self.tela_concluir.title("Editar Chamado")
+        self.tela_concluir.geometry("800x700")
+        self.janela.resizable(False, False)
+        label_editar = tk.Label(self.tela_concluir, text='Digite o ID do Chamado a ser Concluído:')
+        label_editar.place(x=400, y=90, anchor="center")
+        self.concluir_entrada = tk.Entry(self.tela_concluir, width=40)
+        self.concluir_entrada.place(x=400, y=140, anchor="center")
+        botao_confirmar = tk.Button(self.tela_concluir, text="Consultar", command=self.concluir_opcoes)
+        botao_confirmar.place(x=400, y=185, anchor="center")
+
+    def concluir_opcoes(self):
+        conexao = sqlite3.connect("sistemasp.db")
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        SELECT * 
+        FROM chamados
+        WHERE id = ?
+    """, [self.concluir_entrada.get()])
+
+        dados = cursor.fetchall()
+        conexao.close()
+
+        if dados == []:
+                    label_mensagem = tk.Label(self.tela_concluir, text='ID não encontrado!', fg="#FF0000")
+                    label_mensagem.place(x=400, y=230, anchor="center")
+        else:
+            conexao = sqlite3.connect("sistemasp.db")
+            cursor = conexao.cursor()
+
+            
+            cursor.execute("""
+            DELETE 
+            FROM chamados
+            WHERE id = ?
+        """, [self.concluir_entrada.get()])
+            conexao.commit()
+
+            label_mensagem = tk.Label(self.tela_concluir, text='Chamado Concluído', fg="#00FF15")
+            label_mensagem.place(x=400, y=230, anchor="center")
+
+            conexao.close()
+
+
+            #tratar a opção de proibição de abertura em tela cheia das microjanelas,subir o programa em exe
+
+        
 teste = Cadastro_de_chamados()
 teste.janela.mainloop()
