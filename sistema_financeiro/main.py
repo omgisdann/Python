@@ -1,4 +1,4 @@
-from sistema_financeiro_programa import *
+from sistema_financeiro.financepy import *
 
 #MOVIMENTACAO
 #Teste_Movimentacao = Movimentacoes("Receita")
@@ -7,7 +7,7 @@ from sistema_financeiro_programa import *
 
 
 #EXCLUSÃO/EDITAR
-Teste_Exclusao = Modificacao('Editar')
+Teste_Exclusao = Modificacao('Excluir')
 
 #VISUALIZAR
 Teste_Visualizacao = Visualizar_Movimentacoes()
