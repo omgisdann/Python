@@ -52,7 +52,7 @@ class Movimentacoes:
         self.pergunta_inicial = tipo_movimentacao
         if self.pergunta_inicial == 'receita':
             receita = int(input("Informe uma receita "))
-            fonte =   input("Origem da receita: ")
+            fonte =   input("Origem da receita: ").lower()
             conexao = sqlite3.connect("sistema_de_controle.db")
             cursor = conexao.cursor()
             cursor.execute("""
@@ -71,7 +71,7 @@ class Movimentacoes:
             conexao.close()
         else:
             despesa = int(input("Informe uma despesa "))
-            destino =   input("Origem da despesa: ")
+            destino =   input("Origem da despesa: ").lower()
             conexao = sqlite3.connect("sistema_de_controle.db")
             cursor = conexao.cursor()
             cursor.execute("""
@@ -97,7 +97,7 @@ class Modificacao:
         if 'excluir' in self.tipo_modificacao or 'deletar' in self.tipo_modificacao or 'apagar' in self.tipo_modificacao:
             id_movimentacao = int(input("Digite o ID da movimentação a ser excluida! "))
             self.id_movimentacao = id_movimentacao
-            tabela_selecionada = input("Digite a tabela a ser modificada! ")
+            tabela_selecionada = input("Digite a tabela a ser modificada! ").lower()
             conexao = sqlite3.connect("sistema_de_controle.db")
             cursor = conexao.cursor()
             cursor.execute(f"""
@@ -108,6 +108,7 @@ class Modificacao:
             conexao.commit()
         elif 'editar' in self.tipo_modificacao:
             id_movimentacao_editar = int(input("Digite o ID da movimentação a ser editada! "))
+            tabela_selecionada = input("Digite a tabela a ser modificada! ").lower()
             self.id_movimentacao_editar = id_movimentacao_editar
             conexao = sqlite3.connect("sistema_de_controle.db")
             cursor = conexao.cursor()
@@ -125,33 +126,62 @@ class Modificacao:
                     dado[2] = nova_fonte
                     conexao = sqlite3.connect("sistema_de_controle.db")
                     cursor = conexao.cursor()
-                    cursor.execute("""
-                    UPDATE tipo
-                    set receita = ?, fonte = ?, tipo = ?
-                    where id = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
-                    conexao.commit()
+                    try:
+                        cursor.execute(f"""
+                        UPDATE {tabela_selecionada}
+                        set receita = ?, fonte = ?, tipo = ?
+                        where id = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
+                        print("A fonte de receita foi alterada!")
+                        conexao.commit()
+                    except:
+                        print("Tabelas de Despesas não possuem fonte!")
                 elif troca == 'receita':
                     nova_receita = int(input("Digite a nova receita "))
                     dado = list(dado)
                     dado[1] = nova_receita
                     conexao = sqlite3.connect("sistema_de_controle.db")
                     cursor = conexao.cursor()
-                    cursor.execute(f"""
-                    UPDATE {tabela_selecionada}
-                    set receita = ?, fonte = ?, tipo = ?
-                    where id = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
-                    conexao.commit()
-                else:
+                    try:
+                        cursor.execute(f"""
+                        UPDATE {tabela_selecionada}
+                        set receita = ?, fonte = ?, tipo = ?
+                        where id = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
+                        print('A receita foi alterada!')
+                        conexao.commit()
+                    except:
+                        print("Não é possível alterar uma receita em uma tabela de despesa!")
+                elif troca == 'despesa':
                     nova_despesa = int(input("Digite a nova despesa "))
                     dado = list(dado)
                     dado[1] = nova_despesa
                     conexao = sqlite3.connect("sistema_de_controle.db")
                     cursor = conexao.cursor()
-                    cursor.execute(f"""
-                    UPDATE {tabela_selecionada}
-                    set receita = ?, fonte = ?, tipo = ?
-                    where id = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
-                    conexao.commit()
+                    try:
+                        cursor.execute(f"""
+                        UPDATE {tabela_selecionada}
+                        set despesa = ?, destino = ?, tipo = ?
+                        where id = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
+                        print('A despesa foi alterada!')
+                        conexao.commit()
+                    except:
+                        print("Não é possível alterar uma despesa em uma tabela de receita!")
+                elif troca == 'destino':
+                    novo_destino = input("Digite o novo destino ")
+                    dado = list(dado)
+                    dado[2] = novo_destino
+                    conexao = sqlite3.connect("sistema_de_controle.db")
+                    cursor = conexao.cursor()
+                    try:
+                        cursor.execute(f"""
+                        UPDATE {tabela_selecionada}
+                        set despesa = ?, destino = ?, tipo = ?
+                        where id = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
+                        conexao.commit() 
+                        conexao.close()
+                    except:
+                        print("Tabelas de Receita não possuem destino!")
+                else:
+                    print("Digite algo válido!")
                         
 
 
@@ -162,5 +192,14 @@ class Visualizar_Movimentacoes:
         cursor.execute("""
         SELECT *
         FROM despesa """)
+        dados = cursor.fetchall()
+        print(dados)
+
+
+        conexao =  sqlite3.connect("sistema_de_controle.db")
+        cursor = conexao.cursor()
+        cursor.execute("""
+        SELECT *
+        FROM receita """)
         dados = cursor.fetchall()
         print(dados)
