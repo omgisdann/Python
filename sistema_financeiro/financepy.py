@@ -3,10 +3,9 @@ import sqlite3
 class Usuario:
     # A pessoa vai cadastrar um usuário para acessar o aplicativo, sendo necessario passar SÓ o nome e o email.
     def __init__(self, nome, email):
-        nome = nome
-        email = email
         self._nome = nome
         self._email = email
+        self._id = 0
 
         conexao = sqlite3.connect("sistema_de_controle.db")
         cursor = conexao.cursor()
@@ -24,6 +23,8 @@ class Usuario:
             VALUES(?,?)
         """, [self._nome, self._email])
 
+        self._id = cursor.lastrowid
+        
         conexao.commit()
         conexao.close()
 
@@ -36,6 +37,10 @@ class Usuario:
     def email(self):
         return self._email
 
+    @property
+    def id_usuario(self):
+        return self._id
+    
     @nome.setter
     def nome(self, novo_nome):
         self._nome = novo_nome
@@ -47,7 +52,8 @@ class Usuario:
 
 class Movimentacoes:
     #Guarda as movimentações (Seja ela uma receita ou despesa)
-    def __init__(self, tipo_movimentacao):
+    def __init__(self, tipo_movimentacao, Teste_Usuario):
+        self.usuario = Teste_Usuario
         tipo_movimentacao = tipo_movimentacao.lower()
         self.pergunta_inicial = tipo_movimentacao
         if self.pergunta_inicial == 'receita':
@@ -56,18 +62,21 @@ class Movimentacoes:
                 fonte =   input("Origem da receita: ").lower()
                 conexao = sqlite3.connect("sistema_de_controle.db")
                 cursor = conexao.cursor()
+                cursor.execute("PRAGMA foreign_keys = ON")
                 cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS receita(
+                    CREATE TABLE IF NOT EXISTS receita (
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
                         receita INT,
                         fonte TEXT,
-                        tipo TEXT
+                        tipo TEXT,
+                        id_usuario INTEGER,
+                        FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
                     )
                     """)
                 cursor.execute("""
-                    INSERT INTO receita (receita, fonte, tipo)
-                    VALUES(?,?,?)
-                """, [receita, fonte, "receita"])
+                    INSERT INTO receita (receita, fonte, tipo, id_usuario)
+                    VALUES(?,?,?,?)
+                """, [receita, fonte, "receita", self.usuario.id_usuario])
                 conexao.commit()
                 conexao.close()
             except:
@@ -219,13 +228,13 @@ class Modificacao:
 class Visualizar_Movimentacoes:
     # Essa classe será responsável por mostrar TODAS as movimentações disponíveis.
     def visualizar(self):
-        conexao =  sqlite3.connect("sistema_de_controle.db")
+        '''conexao =  sqlite3.connect("sistema_de_controle.db")
         cursor = conexao.cursor()
         cursor.execute("""
         SELECT *
         FROM despesa """)
         dados = cursor.fetchall()
-        print(dados)
+        print(dados)'''
 
 
         conexao =  sqlite3.connect("sistema_de_controle.db")

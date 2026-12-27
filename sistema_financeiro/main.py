@@ -1,13 +1,14 @@
-from sistema_financeiro.financepy import *
+from financepy import *
+
+#USUARIO
+Teste_Usuario = Usuario('Danilo', 'DaniloTeste@Teste.com')
+
+
+
 
 #MOVIMENTACAO
-#Teste_Movimentacao = Movimentacoes("Receita")
+Teste_Movimentacao = Movimentacoes("Receita", Teste_Usuario)
 
-
-
-
-#EXCLUSÃO/EDITAR
-Teste_Exclusao = Modificacao('Excluir')
 
 #VISUALIZAR
 Teste_Visualizacao = Visualizar_Movimentacoes()
