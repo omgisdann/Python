@@ -1,13 +1,21 @@
 from financepy import *
 
+
 #USUARIO
-Teste_Usuario = Usuario('Danilo', 'DaniloTeste@Teste.com')
+'''Teste_Usuario1 = Usuario("Danilo", "danilo@gmail.com")
+Teste_Usuario2 = Usuario("Fernando", "fernando@gmail.com")'''
 
 
 
+'''#MOVIMENTACAO
+Teste_Movimentacao = Movimentacoes("Despesa", Teste_Usuario1)
+Teste_Movimentacao = Movimentacoes("Receita", Teste_Usuario2)
+'''
 
-#MOVIMENTACAO
-Teste_Movimentacao = Movimentacoes("Receita", Teste_Usuario)
+
+#MODIFICACAO
+Teste_Modificacao = Modificacao('Excluir', 2)
+
 
 
 #VISUALIZAR

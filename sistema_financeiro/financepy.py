@@ -23,7 +23,7 @@ class Usuario:
             VALUES(?,?)
         """, [self._nome, self._email])
 
-        self._id = cursor.lastrowid
+        self._id = cursor.lastrowid 
         
         conexao.commit()
         conexao.close()
@@ -51,9 +51,9 @@ class Usuario:
     
 
 class Movimentacoes:
-    #Guarda as movimentações (Seja ela uma receita ou despesa)
+    #Cria uma movimentação para um Usuario Especifico
     def __init__(self, tipo_movimentacao, Teste_Usuario):
-        self.usuario = Teste_Usuario
+        self.usuario = Teste_Usuario 
         tipo_movimentacao = tipo_movimentacao.lower()
         self.pergunta_inicial = tipo_movimentacao
         if self.pergunta_inicial == 'receita':
@@ -92,13 +92,15 @@ class Movimentacoes:
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
                         despesa INT,
                         destino TEXT,
-                        tipo TEXT
+                        tipo TEXT,
+                        id_usuario INTEGER,
+                        FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
                     )
                     """)
                 cursor.execute("""
-                    INSERT INTO despesa (despesa, destino, tipo)
-                    VALUES(?,?,?)
-                """, [despesa, destino, "despesa"])
+                    INSERT INTO despesa (despesa, destino, tipo, id_usuario)
+                    VALUES(?,?,?,?)
+                """, [despesa, destino, "despesa", self.usuario.id_usuario])
                 conexao.commit()
                 conexao.close()
             except:
@@ -107,12 +109,15 @@ class Movimentacoes:
 
 class Modificacao:
     # Essa classe permite tanto a EDIÇÃO, quanto a EXCLUSÃO de um dado específico.
-    def __init__(self, tipo_modificacao):
+    def __init__(self, tipo_modificacao, id_movimentacao):
+        """
+        id_movimentacao: Informe o id da movimentação a ser alterada!.
+
+        """
         tipo_modificacao = tipo_modificacao.lower()
         self.tipo_modificacao = tipo_modificacao
         if 'excluir' in self.tipo_modificacao or 'deletar' in self.tipo_modificacao or 'apagar' in self.tipo_modificacao:
             try:
-                id_movimentacao = int(input("Digite o ID da movimentação a ser excluida! "))
                 self.id_movimentacao = id_movimentacao
                 tabela_selecionada = input("Digite a tabela a ser modificada! ").lower()
                 conexao = sqlite3.connect("sistema_de_controle.db")
@@ -151,8 +156,8 @@ class Modificacao:
                         try:
                             cursor.execute(f"""
                             UPDATE {tabela_selecionada}
-                            set receita = ?, fonte = ?, tipo = ?
-                            where id = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
+                            set receita = ?, fonte = ?, tipo = ?, id_usuario = ?
+                            where id = ? """, [dado[1], dado[2], dado[3], dado[4], self.id_movimentacao_editar])
                             print("A fonte de receita foi alterada!")
                             conexao.commit()
                             conexao.close()
@@ -228,13 +233,13 @@ class Modificacao:
 class Visualizar_Movimentacoes:
     # Essa classe será responsável por mostrar TODAS as movimentações disponíveis.
     def visualizar(self):
-        '''conexao =  sqlite3.connect("sistema_de_controle.db")
+        conexao =  sqlite3.connect("sistema_de_controle.db")
         cursor = conexao.cursor()
         cursor.execute("""
         SELECT *
         FROM despesa """)
         dados = cursor.fetchall()
-        print(dados)'''
+        print(dados)
 
 
         conexao =  sqlite3.connect("sistema_de_controle.db")
@@ -244,3 +249,15 @@ class Visualizar_Movimentacoes:
         FROM receita """)
         dados = cursor.fetchall()
         print(dados)
+
+
+
+        conexao =  sqlite3.connect("sistema_de_controle.db")
+        cursor = conexao.cursor()
+        cursor.execute("""
+        SELECT *
+        FROM usuarios """)
+        dados = cursor.fetchall()
+        print(dados)
+
+    
