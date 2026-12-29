@@ -2,19 +2,15 @@ from financepy import *
 
 
 #USUARIO
-#Teste_Usuario2 = Usuario("Roger", "Rogerio@gmail.com")
+Teste_Usuario3 = Usuario("jonathan", "jonathan@gmail.com")
 
 
 
 #MOVIMENTACAO
-#Teste_Movimentacao = Movimentacoes("Rogerio", Teste_Usuario2)
+Teste_Movimentacao = Movimentacoes(Teste_Usuario3)
+Teste_Movimentacao.criando_receita(9000, 'Salário')
 
 
-
-#MODIFICACAO
-Teste_Modificacao = Modificacao('Editar', 3)
-dado = Teste_Modificacao.editar_movimentacao('despesa', 'destino', None, None, None, 'compras de móveis que eram totalmente necessários')
-print(dado)
 
 #VISUALIZAR
 Teste_Visualizacao = Visualizar_Movimentacoes()
