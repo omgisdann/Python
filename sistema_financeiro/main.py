@@ -2,8 +2,7 @@ from financepy import *
 
 
 #USUARIO
-'''Teste_Usuario1 = Usuario("Danilo", "danilo@gmail.com")
-Teste_Usuario2 = Usuario("Fernando", "fernando@gmail.com")'''
+#Teste_Usuario3 = Usuario("Alex", "alex@gmail.com")
 
 
 
@@ -14,8 +13,8 @@ Teste_Movimentacao = Movimentacoes("Receita", Teste_Usuario2)
 
 
 #MODIFICACAO
-Teste_Modificacao = Modificacao('Excluir', 2)
-
+Teste_Modificacao = Modificacao('Excluir', 1)
+dado = Teste_Modificacao.excluir_movimentacao()
 
 
 #VISUALIZAR

@@ -52,6 +52,8 @@ class Usuario:
 
 class Movimentacoes:
     #Cria uma movimentação para um Usuario Especifico
+
+    #REFATORAR CODIGO, PQ TA TUDO NO INIT???
     def __init__(self, tipo_movimentacao, Teste_Usuario):
         self.usuario = Teste_Usuario 
         tipo_movimentacao = tipo_movimentacao.lower()
@@ -106,47 +108,61 @@ class Movimentacoes:
             except:
                 print("A despesa deve ser um número do tipo INTEIRO!")
 
+                
+
 
 class Modificacao:
-    # Essa classe permite tanto a EDIÇÃO, quanto a EXCLUSÃO de um dado específico.
-    def __init__(self, tipo_modificacao, id_movimentacao):
-        """
-        id_movimentacao: Informe o id da movimentação a ser alterada!.
-
-        """
-        tipo_modificacao = tipo_modificacao.lower()
+    # Exclui uma movimentação com base no id do usuario que foi informado
+    # e na tabela informada.
+    def __init__(self, tipo_modificacao, id_movimentacao_usuario):
         self.tipo_modificacao = tipo_modificacao
+        self.id_movimentacao_usuario = id_movimentacao_usuario
+
+    def excluir_movimentacao(self, tabela_selecionada):
+        self.tipo_modificacao = self.tipo_modificacao.lower()
         if 'excluir' in self.tipo_modificacao or 'deletar' in self.tipo_modificacao or 'apagar' in self.tipo_modificacao:
             try:
-                self.id_movimentacao = id_movimentacao
-                tabela_selecionada = input("Digite a tabela a ser modificada! ").lower()
-                conexao = sqlite3.connect("sistema_de_controle.db")
-                cursor = conexao.cursor()
-                cursor.execute(f"""
-                DELETE
-                FROM {tabela_selecionada}
-                WHERE id = ?
-                """, [self.id_movimentacao])
-                print('Exclusão realizada com sucesso!')
-                conexao.commit()
-                conexao.close()
-            except ValueError:
-                print("O id da movimentação a ser excluida deve ser do tipo INT")
-        elif 'editar' in self.tipo_modificacao:
-            try:
-                id_movimentacao_editar = int(input("Digite o ID da movimentação a ser editada! "))
-                tabela_selecionada = input("Digite a tabela a ser modificada! ").lower()
-                self.id_movimentacao_editar = id_movimentacao_editar
+                tabela_selecionada = tabela_selecionada.lower()
                 conexao = sqlite3.connect("sistema_de_controle.db")
                 cursor = conexao.cursor()
                 cursor.execute(f"""
                 SELECT *
                 FROM {tabela_selecionada}
-                WHERE id = ?
+                WHERE id_usuario = ?
+                """, [self.id_movimentacao_usuario]
+                )
+                retorno = cursor.fetchall()
+                if retorno != []:
+                    cursor.execute(f"""
+                    DELETE
+                    FROM {tabela_selecionada}
+                    WHERE id_usuario = ?
+                    """, [self.id_movimentacao_usuario])
+                    conexao.commit()
+                    conexao.close()
+                    return ('Exclusão realizada com sucesso!')
+                else:
+                    return ("Não foi encontrado nenhum dado com este ID na tabela informada!")
+            except ValueError:
+                print("O id da movimentação a ser excluida deve ser do tipo INT")
+
+
+
+    def editar_movimentacao (self, tabela_selecionada, troca, nova_fonte = None, nova_receita = None, ):
+        self.tipo_modificacao = self.tipo_modificacao.lower()
+        if 'editar' in self.tipo_modificacao or 'alterar' in self.tipo_modificacao or 'modificar' in self.tipo_modificacao:
+            try:
+                tabela_selecionada = tabela_selecionada.lower()
+                self.id_movimentacao_editar = self.id_movimentacao_usuario
+                conexao = sqlite3.connect("sistema_de_controle.db")
+                cursor = conexao.cursor()
+                cursor.execute(f"""
+                SELECT *
+                FROM {tabela_selecionada}
+                WHERE id_usuario = ?
                 """, [self.id_movimentacao_editar])
                 dados = cursor.fetchall()
                 for dado in dados:
-                    troca = input("O que você deseja editar? ").lower()
                     if troca == 'fonte':
                         nova_fonte = input("Digite a nova fonte ")
                         dado = list(dado)
@@ -240,6 +256,7 @@ class Visualizar_Movimentacoes:
         FROM despesa """)
         dados = cursor.fetchall()
         print(dados)
+    
 
 
         conexao =  sqlite3.connect("sistema_de_controle.db")
@@ -252,12 +269,12 @@ class Visualizar_Movimentacoes:
 
 
 
-        conexao =  sqlite3.connect("sistema_de_controle.db")
+        '''conexao =  sqlite3.connect("sistema_de_controle.db")
         cursor = conexao.cursor()
         cursor.execute("""
         SELECT *
         FROM usuarios """)
         dados = cursor.fetchall()
         print(dados)
-
+        '''
     
