@@ -53,60 +53,55 @@ class Usuario:
 class Movimentacoes:
     #Cria uma movimentação para um Usuario Especifico
 
-    #REFATORAR CODIGO, PQ TA TUDO NO INIT???
-    def __init__(self, tipo_movimentacao, Teste_Usuario):
-        self.usuario = Teste_Usuario
-        tipo_movimentacao = tipo_movimentacao.lower()
-        self.pergunta_inicial = tipo_movimentacao
-        if self.pergunta_inicial == 'receita':
-            try:
-                receita = int(input("Informe uma receita "))
-                fonte =   input("Origem da receita: ").lower()
-                conexao = sqlite3.connect("sistema_de_controle.db")
-                cursor = conexao.cursor()
-                cursor.execute("PRAGMA foreign_keys = ON")
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS receita (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        receita INT,
-                        fonte TEXT,
-                        tipo TEXT,
-                        id_usuario INTEGER,
-                        FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
-                    )
-                    """)
-                cursor.execute("""
-                    INSERT INTO receita (receita, fonte, tipo, id_usuario)
-                    VALUES(?,?,?,?)
-                """, [receita, fonte, "receita", self.usuario.id_usuario])
-                conexao.commit()
-                conexao.close()
-            except:
-                print("A receita deve ser um número do tipo INTEIRO!")
-        else:
-            try:
-                despesa = int(input("Informe uma despesa "))
-                destino =   input("Origem da despesa: ").lower()
-                conexao = sqlite3.connect("sistema_de_controle.db")
-                cursor = conexao.cursor()
-                cursor.execute("""
-                    CREATE TABLE IF NOT EXISTS despesa (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        despesa INT,
-                        destino TEXT,
-                        tipo TEXT,
-                        id_usuario INTEGER,
-                        FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
-                    )
-                    """)
-                cursor.execute("""
-                    INSERT INTO despesa (despesa, destino, tipo, id_usuario)
-                    VALUES(?,?,?,?)
-                """, [despesa, destino, "despesa", self.usuario.id_usuario])
-                conexao.commit()
-                conexao.close()
-            except:
-                print("A despesa deve ser um número do tipo INTEIRO!")
+    def __init__(self, Usuario):
+        self.usuario = Usuario
+
+    def criando_receita(self, receita, fonte):
+        try:
+            conexao = sqlite3.connect("sistema_de_controle.db")
+            cursor = conexao.cursor()
+            cursor.execute("PRAGMA foreign_keys = ON")
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS receita (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    receita INT,
+                    fonte TEXT,
+                    tipo TEXT,
+                    id_usuario INTEGER,
+                    FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
+                )
+                """)
+            cursor.execute("""
+                INSERT INTO receita (receita, fonte, tipo, id_usuario)
+                VALUES(?,?,?,?)
+            """, [receita, fonte, "receita", self.usuario.id_usuario])
+            conexao.commit()
+            conexao.close()
+        except:
+            return("A receita deve ser um número do tipo INTEIRO!")
+
+    def criando_despesa(self, valor_despesa, destino):
+        try:
+            conexao = sqlite3.connect("sistema_de_controle.db")
+            cursor = conexao.cursor()
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS despesa (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    despesa INT,
+                    destino TEXT,
+                    tipo TEXT,
+                    id_usuario INTEGER,
+                    FOREIGN KEY (id_usuario) REFERENCES usuarios(id)
+                )
+                """)
+            cursor.execute("""
+                INSERT INTO despesa (despesa, destino, tipo, id_usuario)
+                VALUES(?,?,?,?)
+            """, [valor_despesa, destino, "despesa", self.usuario.id_usuario])
+            conexao.commit()
+            conexao.close()
+        except:
+            return ("A despesa deve ser um número do tipo INTEIRO!")
 
                 
 
@@ -243,32 +238,24 @@ class Modificacao:
 
 class Visualizar_Movimentacoes:
     # Essa classe será responsável por mostrar TODAS as movimentações disponíveis.
-    def visualizar(self):
+    def visualizar_despesa(self):
         conexao =  sqlite3.connect("sistema_de_controle.db")
         cursor = conexao.cursor()
         cursor.execute("""
         SELECT *
         FROM despesa """)
         dados = cursor.fetchall()
-        print(dados)
-    
-        '''
+        return dados    
+
+    def visualizar_receita(self):
         conexao =  sqlite3.connect("sistema_de_controle.db")
         cursor = conexao.cursor()
         cursor.execute("""
         SELECT *
         FROM receita """)
         dados = cursor.fetchall()
-        print(dados)'''
+        return dados
 
 
-
-        '''conexao =  sqlite3.connect("sistema_de_controle.db")
-        cursor = conexao.cursor()
-        cursor.execute("""
-        SELECT *
-        FROM usuarios """)
-        dados = cursor.fetchall()
-        print(dados)
-        '''
+    
     
