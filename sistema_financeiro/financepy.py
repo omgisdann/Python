@@ -55,7 +55,7 @@ class Movimentacoes:
 
     #REFATORAR CODIGO, PQ TA TUDO NO INIT???
     def __init__(self, tipo_movimentacao, Teste_Usuario):
-        self.usuario = Teste_Usuario 
+        self.usuario = Teste_Usuario
         tipo_movimentacao = tipo_movimentacao.lower()
         self.pergunta_inicial = tipo_movimentacao
         if self.pergunta_inicial == 'receita':
@@ -144,11 +144,11 @@ class Modificacao:
                 else:
                     return ("Não foi encontrado nenhum dado com este ID na tabela informada!")
             except ValueError:
-                print("O id da movimentação a ser excluida deve ser do tipo INT")
+                return ("O id da movimentação a ser excluida deve ser do tipo INT")
 
 
 
-    def editar_movimentacao (self, tabela_selecionada, troca, nova_fonte = None, nova_receita = None, ):
+    def editar_movimentacao (self, tabela_selecionada, troca, nova_fonte = None, nova_receita = None, nova_despesa = None, novo_destino = None):
         self.tipo_modificacao = self.tipo_modificacao.lower()
         if 'editar' in self.tipo_modificacao or 'alterar' in self.tipo_modificacao or 'modificar' in self.tipo_modificacao:
             try:
@@ -164,7 +164,6 @@ class Modificacao:
                 dados = cursor.fetchall()
                 for dado in dados:
                     if troca == 'fonte':
-                        nova_fonte = input("Digite a nova fonte ")
                         dado = list(dado)
                         dado[2] = nova_fonte
                         conexao = sqlite3.connect("sistema_de_controle.db")
@@ -173,15 +172,14 @@ class Modificacao:
                             cursor.execute(f"""
                             UPDATE {tabela_selecionada}
                             set receita = ?, fonte = ?, tipo = ?, id_usuario = ?
-                            where id = ? """, [dado[1], dado[2], dado[3], dado[4], self.id_movimentacao_editar])
-                            print("A fonte de receita foi alterada!")
+                            where id_usuario = ? """, [dado[1], dado[2], dado[3], dado[4], self.id_movimentacao_editar])
                             conexao.commit()
                             conexao.close()
+                            return('A Fonte foi alterada!')
                         except:
-                            print("Tabelas de Despesas não possuem fonte!")
+                            return ("Tabelas de Despesas não possuem fonte!")
                     elif troca == 'receita':
                         try:
-                            nova_receita = int(input("Digite a nova receita "))
                             if nova_receita > 0:
                                 dado = list(dado)
                                 dado[1] = nova_receita
@@ -191,19 +189,18 @@ class Modificacao:
                                     cursor.execute(f"""
                                     UPDATE {tabela_selecionada}
                                     set receita = ?, fonte = ?, tipo = ?
-                                    where id = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
-                                    print('A receita foi alterada!')
+                                    where id_usuario = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
                                     conexao.commit()
                                     conexao.close()
+                                    return('A receita foi alterada!')
                                 except:
-                                    print("Não é possível alterar uma receita em uma tabela de despesa!")
+                                    return("Não é possível alterar uma receita em uma tabela de despesa!")
                             else:
-                                print("A nova receita não pode ser menor/igual a 0!")
+                                return("A nova receita não pode ser menor/igual a 0!")
                         except ValueError:
-                            print("A receita deve ser um número inteiro")
+                            return("A receita deve ser um número inteiro")
                     elif troca == 'despesa':
                         try:
-                            nova_despesa = int(input("Digite a nova despesa "))
                             if nova_despesa > 0:
                                 dado = list(dado)
                                 dado[1] = nova_despesa
@@ -213,37 +210,35 @@ class Modificacao:
                                     cursor.execute(f"""
                                     UPDATE {tabela_selecionada}
                                     set despesa = ?, destino = ?, tipo = ?
-                                    where id = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
-                                    print('A despesa foi alterada!')
+                                    where id_usuario = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
                                     conexao.commit()
                                     conexao.close()
+                                    return ("A despesa foi alterada!")
                                 except:
-                                    print("Não é possível alterar uma despesa em uma tabela de receita!")
+                                    return("Não é possível alterar uma despesa em uma tabela de receita!")
                             else:
-                                print("A nova despesa não pode ser menor/igual a 0!")
+                                return("A nova despesa não pode ser menor/igual a 0!")
                         except:
-                            print("A despesa deve ser um numero inteiro")
+                            return("A despesa deve ser um numero inteiro")
                     elif troca == 'destino':
-                        novo_destino = input("Digite o novo destino ")
                         dado = list(dado)
                         dado[2] = novo_destino
                         conexao = sqlite3.connect("sistema_de_controle.db")
                         cursor = conexao.cursor()
-                        conexao.close()
                         try:
                             cursor.execute(f"""
                             UPDATE {tabela_selecionada}
                             set despesa = ?, destino = ?, tipo = ?
-                            where id = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
-                            print("O destino foi alterado!")
+                            where id_usuario = ? """, [dado[1], dado[2], dado[3], self.id_movimentacao_editar])
                             conexao.commit() 
                             conexao.close()
+                            return ("O destino foi alterada!")
                         except:
-                            print("Tabelas de Receita não possuem destino!")
+                            return ("Tabelas de Receita não possuem destino!")
                     else:
-                        print("Digite algo válido!")
+                        return ("Digite algo válido!")
             except ValueError:
-                print("O ID da movimentação a ser editada DEVE ser do tipo INT!")                
+                return ("O ID da movimentação a ser editada DEVE ser do tipo INT!")                
 
 
 class Visualizar_Movimentacoes:
@@ -257,15 +252,14 @@ class Visualizar_Movimentacoes:
         dados = cursor.fetchall()
         print(dados)
     
-
-
+        '''
         conexao =  sqlite3.connect("sistema_de_controle.db")
         cursor = conexao.cursor()
         cursor.execute("""
         SELECT *
         FROM receita """)
         dados = cursor.fetchall()
-        print(dados)
+        print(dados)'''
 
 
 
