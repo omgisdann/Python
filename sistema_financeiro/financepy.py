@@ -1,11 +1,15 @@
 import sqlite3
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
 
 class Usuario:
     # A pessoa vai cadastrar um usuário para acessar o aplicativo, sendo necessario passar SÓ o nome e o email.
-    def __init__(self, nome, email):
+    def __init__(self, nome, email, senha):
         self._nome = nome
         self._email = email
         self._id = 0
+        ph = PasswordHasher()
+        self._senha = ph.hash(senha)
 
         conexao = sqlite3.connect("sistema_de_controle.db")
         cursor = conexao.cursor()
@@ -14,14 +18,15 @@ class Usuario:
             CREATE TABLE IF NOT EXISTS usuarios(
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 nome TEXT,
-                email TEXT
+                email TEXT,
+                senha TEXT
             )
             """)
 
         cursor.execute("""
-            INSERT INTO usuarios(nome, email)
-            VALUES(?,?)
-        """, [self._nome, self._email])
+            INSERT INTO usuarios(nome, email, senha)
+            VALUES(?,?,?)
+        """, [self._nome, self._email, self._senha])
 
         self._id = cursor.lastrowid 
         
@@ -40,15 +45,75 @@ class Usuario:
     @property
     def id_usuario(self):
         return self._id
-    
-    @nome.setter
-    def nome(self, novo_nome):
-        self._nome = novo_nome
 
-    @email.setter
-    def email(self, novo_email):
-        self._email = novo_email
+    @property
+    def senha(self):
+        return self._senha
+     
+    def atualizar_nome(self, novo_nome, id_da_conta_a_ser_alterada):
+        conexao = sqlite3.connect("sistema_de_controle.db")
+        cursor = conexao.cursor()
+        cursor.execute("""
+        UPDATE usuarios
+        SET nome = ?
+        WHERE id = ?; 
+        """, 
+        (novo_nome, id_da_conta_a_ser_alterada))
+        conexao.commit()
+        conexao.close()
     
+        
+    def atualizar_email(self, novo_email, id_da_conta_a_ser_alterada):
+        conexao = sqlite3.connect("sistema_de_controle.db")
+        cursor = conexao.cursor()
+        cursor.execute("""
+        UPDATE usuarios
+        SET email = ?
+        WHERE id = ?; 
+        """, 
+        (novo_email, id_da_conta_a_ser_alterada))
+        conexao.commit()
+        conexao.close()
+
+
+    def atualizar_senha(self, nova_senha, id_da_conta_a_ser_alterada):
+        ph = PasswordHasher()
+        self._senha = ph.hash(nova_senha)
+
+        conexao = sqlite3.connect("sistema_de_controle.db")
+        cursor = conexao.cursor()
+        cursor.execute("""
+        UPDATE usuarios
+        SET senha = ?
+        WHERE id = ?; 
+        """, 
+        (self._senha, id_da_conta_a_ser_alterada))
+        conexao.commit()
+        conexao.close()
+
+        
+
+class Autenticacao:
+    def __init__(self, senha):
+        self.senha = senha
+        self.acesso_permitido = None
+
+    def validar_autenticacao(self, usuario):
+        conexao = sqlite3.connect("sistema_de_controle.db")
+        cursor = conexao.cursor()
+        cursor.execute("""
+        SELECT senha
+        FROM usuarios
+        WHERE id = ?
+        """, [usuario.id_usuario])
+        dados = cursor.fetchone()  
+        ph = PasswordHasher()
+        try:
+            ph.verify(dados[0], self.senha)
+            self.acesso_permitido = usuario.id_usuario
+        except VerifyMismatchError:
+            return 'Senha incorreta!'
+        conexao.close()
 
 class Movimentacoes:
     #Cria uma movimentação para um Usuario Especifico
@@ -256,6 +321,14 @@ class Visualizar_Movimentacoes:
         dados = cursor.fetchall()
         return dados
 
+    def visualizar_usuario(self):
+        conexao =  sqlite3.connect("sistema_de_controle.db")
+        cursor = conexao.cursor()
+        cursor.execute("""
+        SELECT *
+        FROM usuarios """)
+        dados = cursor.fetchall()
+        return dados
 
     
     
